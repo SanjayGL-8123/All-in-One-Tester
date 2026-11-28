@@ -1,0 +1,24 @@
+{
+  "name": "all-in-one-tester",
+  "version": "1.0.0",
+  "description": "Automatic web testing: smoke, functional, API, security, performance, accessibility",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.example.allinonetester",
+    "productName": "All-in-One Tester",
+    "icon": "assets/icon.ico",
+    "win": { "target": "nsis", "icon": "assets/icon.ico" },
+    "files": ["main.js", "index.html", "package.json", "assets/**"],
+    "extraResources": [
+      { "from": "engine/dist/run_tests.exe", "to": "engine/run_tests.exe" }
+    ]
+  }
+}

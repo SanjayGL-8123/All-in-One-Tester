@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>All-in-One Tester</title></head>
+<body style="font-family:Segoe UI,sans-serif;padding:20px">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+    <img src="assets/logo.jpg" alt="Logo" style="width:64px;height:64px;object-fit:contain;border-radius:8px">
+    <h2 style="margin:0">All-in-One Tester</h2>
+  </div>
+  <p>Paste a local or live URL, confirm permission, and press Run.</p>
+  <input id="url" style="width:70%;padding:8px" placeholder="http://localhost:3000">
+  <br><br>
+  <label><input type="checkbox" id="ok"> I own this site or have written permission to test it</label>
+  <br><br>
+  <button onclick="run()" style="padding:8px 18px">Run all tests</button>
+  <button id="open" style="display:none;padding:8px 18px" onclick="openReport()">Open report</button>
+  <pre id="log" style="background:#111;color:#0f0;padding:10px;height:380px;overflow:auto;margin-top:16px"></pre>
+  <script>
+    const { ipcRenderer } = require('electron');
+    let reportFile = '';
+    function run() {
+      const url = document.getElementById('url').value.trim();
+      if (!url.startsWith('http')) { alert('Enter a full URL starting with http:// or https://'); return; }
+      if (!document.getElementById('ok').checked) { alert('Please confirm permission first.'); return; }
+      document.getElementById('log').textContent = '';
+      document.getElementById('open').style.display = 'none';
+      ipcRenderer.send('run-tests', url);
+    }
+    ipcRenderer.on('log', (e, t) => { const l = document.getElementById('log'); l.textContent += t; l.scrollTop = l.scrollHeight; });
+    ipcRenderer.on('done', (e, f) => { reportFile = f; document.getElementById('open').style.display = 'inline'; });
+    function openReport() { ipcRenderer.send('open-report', reportFile); }
+  </script>
+</body>
+</html>

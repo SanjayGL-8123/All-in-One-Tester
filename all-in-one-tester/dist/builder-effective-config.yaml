@@ -1,0 +1,16 @@
+directories:
+  output: dist
+  buildResources: build
+appId: com.example.allinonetester
+productName: All-in-One Tester
+win:
+  target: nsis
+files:
+  - filter:
+      - main.js
+      - index.html
+      - package.json
+extraResources:
+  - from: engine/dist/run_tests.exe
+    to: engine/run_tests.exe
+electronVersion: 31.7.7
