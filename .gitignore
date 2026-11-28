@@ -1,0 +1,12 @@
+# Node & Electron build outputs
+node_modules/
+all-in-one-tester/node_modules/
+all-in-one-tester/dist/
+
+# Python & PyInstaller intermediate files
+__pycache__/
+*.py[cod]
+all-in-one-tester/engine/build/
+
+# Generated scan reports
+reports/

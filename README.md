@@ -88,14 +88,23 @@ Or using the compiled executable on Windows:
 
 ## Build Installer (Windows)
 
-1. **Rebuild the Python engine executable** (creates `engine/dist/run_tests.exe`):
+1. **Rebuild the Python engine executable** (creates `engine/dist/run_tests.exe` using the Python environment where `playwright` is installed; `run_tests.spec` uses `collect_all('playwright')` to bundle Playwright and its driver):
    ```bash
    cd engine
-   pyinstaller --onefile run_tests.py
+   python -m PyInstaller --noconfirm run_tests.spec
    ```
-2. **Build the Windows NSIS installer** (from the project root; requires `npm install` first if `node_modules` was cleaned):
+2. **Build the Windows NSIS installer** (from the project root; run `npm install` or `npm ci` first if `node_modules` was cleaned):
    ```bash
    npm run build
    ```
    The installer (`All-in-One Tester Setup 1.0.0.exe`) is generated inside `dist/` with `assets/icon.ico` and `engine/dist/run_tests.exe` bundled as an extra resource.
-3. **Browser dependency on target PCs:** Playwright requires Chromium to be installed on the target machine (`playwright install chromium`), unless you bundle the browser directory via `PLAYWRIGHT_BROWSERS_PATH` before packaging.
+3. **Browser dependency on target PCs:** Run `playwright install chromium` once on the target machine (the packaged engine automatically resolves the user's `ms-playwright` cache when `PLAYWRIGHT_BROWSERS_PATH` isn't set), or bundle Chromium inside the package by setting `PLAYWRIGHT_BROWSERS_PATH=0` before building.
+
+---
+
+## Troubleshooting
+
+- **`ModuleNotFoundError: No module named 'playwright'` (dev mode or PyInstaller build):**
+  Ensure the `python` executable first on your `PATH` (or the Python used to invoke `python -m PyInstaller --noconfirm run_tests.spec`) is the same environment where `pip install -r engine/requirements.txt` was run.
+- **`Browser launch` fails / missing Chromium executable:**
+  Run `playwright install chromium` so Chromium is present in your local `ms-playwright` cache (`%LOCALAPPDATA%\ms-playwright` on Windows, `~/Library/Caches/ms-playwright` on macOS, `~/.cache/ms-playwright` on Linux).

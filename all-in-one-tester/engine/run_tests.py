@@ -9,6 +9,23 @@ os.makedirs(OUT, exist_ok=True)
 RESULTS = []
 
 
+def _configure_browsers_path():
+    """Use the user's ms-playwright cache in frozen builds unless browsers were bundled."""
+    if os.environ.get('PLAYWRIGHT_BROWSERS_PATH') or not getattr(sys, 'frozen', False):
+        return
+    bundled = os.path.join(getattr(sys, '_MEIPASS', ''), 'playwright', 'driver', 'package', '.local-browsers')
+    if os.path.isdir(bundled):
+        return
+    if sys.platform == 'win32':
+        cache = os.path.join(os.environ.get('LOCALAPPDATA', os.path.expanduser(r'~\AppData\Local')), 'ms-playwright')
+    elif sys.platform == 'darwin':
+        cache = os.path.expanduser('~/Library/Caches/ms-playwright')
+    else:
+        cache = os.path.expanduser('~/.cache/ms-playwright')
+    if os.path.isdir(cache):
+        os.environ['PLAYWRIGHT_BROWSERS_PATH'] = cache
+
+
 def add(category, name, status, detail=''):
     RESULTS.append({'category': category, 'name': name, 'status': status, 'detail': detail})
     print(f'[{status}] {category}: {name} {detail}', flush=True)
@@ -26,8 +43,13 @@ def smoke():
 
 def browser_tests():
     links = []
+    _configure_browsers_path()
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        try:
+            browser = p.chromium.launch(headless=True)
+        except Exception as e:
+            add('Functional', 'Browser launch', 'FAIL', str(e))
+            return links
         page = browser.new_page()
         console_errors, failed_requests = [], []
         page.on('console', lambda m: console_errors.append(m.text) if m.type == 'error' else None)
